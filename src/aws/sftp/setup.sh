@@ -530,7 +530,7 @@ create_transfer_server() {
     # Trim server_id to ensure clean output
     server_id=$(echo "$server_id" | tr -d '\r\n' | xargs)
 
-    prompt_success "Transfer Family server created:"
+    prompt_success "Transfer Family server created: $server_id" >&2
     
     # Note: CloudWatch log group has been created for this server at: $log_group_name
     # To enable logging, configure an IAM role with CloudWatch Logs write permissions
@@ -805,6 +805,7 @@ main() {
     fi
 
     echo ""
+    prompt_info "Creating S3 bucket: $bucket_name"
     if ! create_s3_bucket "$bucket_name" "$AWS_REGION"; then
         prompt_error "Failed to create S3 bucket. Exiting."
         exit 1
@@ -834,6 +835,7 @@ main() {
     role_name="$ROLE_NAME"
     echo ""
 
+    prompt_info "Creating IAM role: $role_name"
     local role_arn=$(create_transfer_role "$role_name" "$bucket_arn" "$PROJECT_NAME" | tr -d '\r\n' | xargs)
     
     if [ -z "$role_arn" ]; then
@@ -883,6 +885,7 @@ main() {
     key_dir="$KEY_DIR"
     echo ""
 
+    prompt_info "Generating SSH key pair..."
     local public_key=$(generate_ssh_key "$key_name" "$key_dir")
     
     if [ -z "$public_key" ]; then
@@ -914,6 +917,7 @@ main() {
     server_name="$SERVER_NAME"
     echo ""
 
+    prompt_info "Creating Transfer Family server..."
     local server_id=$(create_transfer_server "$server_name" "$AWS_REGION" | tr -d '\r\n' | xargs)
     
     if [ -z "$server_id" ]; then
@@ -924,6 +928,7 @@ main() {
     # Generate server endpoint (format: {server_id}.server.transfer.{region}.amazonaws.com)
     local server_endpoint="${server_id}.server.transfer.${AWS_REGION}.amazonaws.com"
 
+    prompt_success "Transfer Family server created"
     prompt_info "Server ID: $server_id"
     prompt_info "Server Endpoint: $server_endpoint"
     echo ""
@@ -955,6 +960,7 @@ main() {
     home_directory="$HOME_DIRECTORY"
     echo ""
 
+    prompt_info "Creating Transfer Family user: $username"
     if ! create_transfer_user "$server_id" "$username" "$public_key" "$home_directory" "$role_arn" "$AWS_REGION"; then
         prompt_error "Failed to create Transfer Family user. Exiting."
         exit 1
