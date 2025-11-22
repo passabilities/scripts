@@ -1,0 +1,1 @@
+/Users/hiimdex/Projects/DGB/scripts/src/aws/sftp/setup.sh
